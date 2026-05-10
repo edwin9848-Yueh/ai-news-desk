@@ -3,153 +3,106 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SourceDesk AI News Console</title>
+    <title>AI News Desk</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="app-shell">
-      <aside class="sidebar" aria-label="Source controls">
+    <div class="terminal-shell">
+      <header class="market-strip" aria-label="Market ticker">
         <div class="brand">
-          <div class="brand-mark">SD</div>
+          <span class="brand-mark">ND</span>
           <div>
-            <h1>SourceDesk</h1>
-            <p>AI News Console</p>
+            <h1>AI News Desk</h1>
+            <p>Live market news monitor</p>
           </div>
         </div>
-
-        <section class="panel source-panel">
-          <div class="panel-head">
-            <h2>Sources</h2>
-            <button class="icon-button" id="refreshSources" title="刷新源状态" aria-label="刷新源状态">↻</button>
+        <div class="ticker-viewport">
+          <div class="tradingview-widget-container">
+            <div class="tradingview-widget-container__widget"></div>
+            <script
+              type="text/javascript"
+              src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js"
+              async
+            >
+              {
+                "symbols": [
+                  { "description": "SPX", "proName": "FOREXCOM:SPXUSD" },
+                  { "description": "Nasdaq", "proName": "NASDAQ:NDX" },
+                  { "description": "BTC", "proName": "COINBASE:BTCUSD" },
+                  { "description": "ETH", "proName": "COINBASE:ETHUSD" },
+                  { "description": "Russell", "proName": "TVC:RUT" },
+                  { "description": "XAUUSD", "proName": "OANDA:XAUUSD" },
+                  { "description": "Brent", "proName": "TVC:UKOIL" },
+                  { "description": "Hang Seng Tech", "proName": "HKEX:3033" },
+                  { "description": "Hang Seng", "proName": "TVC:HSI" },
+                  { "description": "KOSPI", "proName": "KRX:KOSPI" },
+                  { "description": "Nikkei", "proName": "TVC:NI225" }
+                ],
+                "showSymbolLogo": true,
+                "isTransparent": true,
+                "displayMode": "adaptive",
+                "colorTheme": "dark",
+                "locale": "en"
+              }
+            </script>
           </div>
-          <div class="source-list" id="sourceList"></div>
-        </section>
+          <div class="fallback-ticker ticker-track" id="marketTicker" aria-hidden="true"></div>
+        </div>
+      </header>
 
-        <section class="panel guard-panel">
-          <h2>Guardrails</h2>
-          <label><input type="checkbox" checked /> 原文链接必填</label>
-          <label><input type="checkbox" checked /> 禁止无来源推断</label>
-          <label><input type="checkbox" checked /> 付费墙安全模式</label>
-          <label><input type="checkbox" checked /> 人工审核后发布</label>
-        </section>
-      </aside>
-
-      <main class="workspace">
-        <header class="topbar">
-          <div>
-            <p class="eyebrow">Live editorial desk</p>
-            <h2>AI 生成与发布台</h2>
+      <main class="desk-layout">
+        <section class="feed-panel" aria-label="Live news queue">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Live Queue</p>
+              <h2>News Queue</h2>
+            </div>
+            <div class="feed-meta">
+              <span class="live-dot"></span>
+              <span id="refreshClock">Auto refresh 00:00</span>
+            </div>
           </div>
-          <div class="top-actions">
-            <button class="secondary" id="simulateIngest">模拟抓取</button>
-            <button class="primary" id="generateBrief">生成摘要</button>
+
+          <div class="feed-toolbar">
+            <button class="filter-button selected" data-filter="all">All</button>
+            <button class="filter-button" data-filter="market">Markets</button>
+            <button class="filter-button" data-filter="policy">Policy</button>
+            <button class="filter-button" data-filter="geopolitics">Geo</button>
           </div>
-        </header>
 
-        <section class="pipeline" aria-label="Pipeline">
-          <div class="pipeline-step active"><span>1</span>Ingest</div>
-          <div class="pipeline-step active"><span>2</span>Evidence</div>
-          <div class="pipeline-step"><span>3</span>AI Brief</div>
-          <div class="pipeline-step"><span>4</span>Review</div>
-          <div class="pipeline-step"><span>5</span>Publish</div>
+          <div class="scroll-screen" id="scrollScreen">
+            <div class="news-stream" id="newsStream"></div>
+          </div>
         </section>
 
-        <section class="content-grid">
-          <section class="queue-panel panel">
-            <div class="panel-head">
-              <div>
-                <h2>News Queue</h2>
-                <p>按来源、时效和可信度排序</p>
-              </div>
-              <div class="segmented" role="tablist" aria-label="Queue filters">
-                <button class="selected" data-filter="all">全部</button>
-                <button data-filter="market">市场</button>
-                <button data-filter="policy">政策</button>
-              </div>
+        <aside class="detail-panel" aria-label="Selected story brief">
+          <div class="detail-card">
+            <div class="detail-meta">
+              <span id="detailSource">Bloomberg</span>
+              <span id="detailTime">2 min ago</span>
             </div>
-            <div class="news-list" id="newsList"></div>
-          </section>
+            <h2 id="detailTitle"></h2>
+            <a class="source-link" id="detailLink" href="#" target="_blank" rel="noreferrer">Open original</a>
+          </div>
 
-          <section class="editor-panel panel">
-            <div class="article-visual">
-              <img id="heroImage" alt="News source preview" src="https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=1400&q=80" />
-              <div class="visual-overlay">
-                <span id="sourceBadge">Reuters</span>
-                <strong id="confidenceScore">92%</strong>
-              </div>
-            </div>
+          <div class="detail-card compact">
+            <h3>中文总结</h3>
+            <p id="detailZh"></p>
+          </div>
 
-            <div class="editor-body">
-              <div class="article-title-row">
-                <div>
-                  <p class="eyebrow" id="articleMeta">Last ingested 2 min ago</p>
-                  <h2 id="articleTitle">Kremlin accuses Armenia of providing platform for Ukraine's Zelenskiy</h2>
-                </div>
-                <a id="articleLink" class="link-button" href="https://www.reuters.com/world/" target="_blank" rel="noreferrer">原文</a>
-              </div>
+          <div class="detail-card compact">
+            <h3>English Summary</h3>
+            <p id="detailEn"></p>
+          </div>
 
-              <div class="tabs" role="tablist">
-                <button class="selected" data-tab="brief">AI Brief</button>
-                <button data-tab="evidence">Evidence</button>
-                <button data-tab="publish">Publish</button>
-              </div>
-
-              <div class="tab-panel active" id="briefTab">
-                <div class="brief-grid">
-                  <article>
-                    <h3>English Summary</h3>
-                    <p id="enSummary"></p>
-                  </article>
-                  <article>
-                    <h3>中文总结</h3>
-                    <p id="zhSummary"></p>
-                  </article>
-                </div>
-                <div class="keypoints">
-                  <h3>Key Points / 关键点</h3>
-                  <ul id="keyPoints"></ul>
-                </div>
-              </div>
-
-              <div class="tab-panel" id="evidenceTab">
-                <div class="evidence-stack" id="evidenceStack"></div>
-              </div>
-
-              <div class="tab-panel" id="publishTab">
-                <div class="publish-grid">
-                  <label>
-                    频道
-                    <select id="channelSelect">
-                      <option>#新闻</option>
-                      <option>#markets</option>
-                      <option>#breaking-news</option>
-                    </select>
-                  </label>
-                  <label>
-                    发布模式
-                    <select>
-                      <option>人工确认</option>
-                      <option>可信源自动发布</option>
-                      <option>仅保存草稿</option>
-                    </select>
-                  </label>
-                  <label class="wide">
-                    发布文案
-                    <textarea id="publishCopy" rows="8"></textarea>
-                  </label>
-                </div>
-                <div class="publish-actions">
-                  <button class="secondary" id="saveDraft">保存草稿</button>
-                  <button class="primary" id="publishNow">发布</button>
-                </div>
-              </div>
-            </div>
-          </section>
-        </section>
+          <div class="detail-card compact">
+            <h3>Key Points</h3>
+            <ul id="detailPoints"></ul>
+          </div>
+        </aside>
       </main>
     </div>
 
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="./app.js"></script>
   </body>
 </html>
