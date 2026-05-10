@@ -102,65 +102,8 @@ button {
 
 .tradingview-widget-container {
   position: relative;
-  z-index: 2;
   width: 100%;
   min-height: 46px;
-}
-
-.fallback-ticker {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  opacity: 0.96;
-}
-
-.ticker-track {
-  display: inline-flex;
-  gap: 10px;
-  animation: ticker 34s linear infinite;
-}
-
-.ticker-item {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 166px;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #0a0f16;
-}
-
-.ticker-item strong {
-  font-size: 13px;
-}
-
-.ticker-item em {
-  color: #d9e7f7;
-  font-size: 13px;
-  font-style: normal;
-}
-
-.ticker-item span {
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.ticker-item.up span {
-  color: var(--green);
-}
-
-.ticker-item.down span {
-  color: var(--red);
-}
-
-@keyframes ticker {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
 }
 
 .desk-layout {

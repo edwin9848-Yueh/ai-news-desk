@@ -1,17 +1,3 @@
-const marketSeed = [
-  { symbol: "SPX", name: "S&P 500", value: 6532.18, change: 0.42 },
-  { symbol: "NDX", name: "Nasdaq", value: 23518.44, change: 0.68 },
-  { symbol: "BTC", name: "Bitcoin", value: 128420, change: 1.14 },
-  { symbol: "ETH", name: "Ethereum", value: 4862.7, change: 0.91 },
-  { symbol: "RUT", name: "Russell 2000", value: 2388.21, change: -0.18 },
-  { symbol: "XAUUSD", name: "Gold", value: 4128.6, change: 0.27 },
-  { symbol: "BRENT", name: "Brent Oil", value: 83.42, change: -0.36 },
-  { symbol: "HSTECH", name: "Hang Seng Tech", value: 6218.9, change: 1.03 },
-  { symbol: "HSI", name: "Hang Seng", value: 27462.5, change: 0.74 },
-  { symbol: "KOSPI", name: "Korea", value: 3528.1, change: -0.12 },
-  { symbol: "NIKKEI", name: "Japan", value: 49218.7, change: 0.31 },
-];
-
 const stories = [
   {
     source: "Bloomberg",
@@ -117,45 +103,8 @@ let selectedStory = stories[0];
 let activeFilter = "all";
 let secondsToRefresh = 300;
 
-const marketTicker = document.querySelector("#marketTicker");
 const newsStream = document.querySelector("#newsStream");
 const refreshClock = document.querySelector("#refreshClock");
-
-function formatValue(item) {
-  if (["BTC", "ETH"].includes(item.symbol)) {
-    return `$${item.value.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
-  }
-  if (["XAUUSD", "BRENT"].includes(item.symbol)) {
-    return item.value.toLocaleString(undefined, { maximumFractionDigits: 2 });
-  }
-  return item.value.toLocaleString(undefined, { maximumFractionDigits: 1 });
-}
-
-function renderTicker() {
-  const rows = [...marketSeed, ...marketSeed]
-    .map((item) => {
-      const up = item.change >= 0;
-      const sign = up ? "+" : "";
-      return `
-        <span class="ticker-item ${up ? "up" : "down"}">
-          <strong>${item.symbol}</strong>
-          <em>${formatValue(item)}</em>
-          <span>${sign}${item.change.toFixed(2)}%</span>
-        </span>
-      `;
-    })
-    .join("");
-  marketTicker.innerHTML = rows;
-}
-
-function nudgeMarkets() {
-  marketSeed.forEach((item) => {
-    const drift = (Math.random() - 0.48) * 0.06;
-    item.change = Math.max(-3.5, Math.min(3.5, item.change + drift));
-    item.value = item.value * (1 + drift / 500);
-  });
-  renderTicker();
-}
 
 function filteredStories() {
   if (activeFilter === "all") return stories;
@@ -249,8 +198,5 @@ setInterval(() => {
   refreshClock.textContent = `Auto refresh ${minutes}:${seconds}`;
 }, 1000);
 
-setInterval(nudgeMarkets, 2400);
-
-renderTicker();
 renderNews();
 renderDetail();
